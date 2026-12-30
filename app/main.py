@@ -146,6 +146,31 @@ def _lexical_keep(query: str, doc: dict, min_hit: int | None = None) -> bool:
 
 ml_models = {}
 
+# Günlük dildeki terim -> makalelerde geçen tıbbi karşılığı
+_ES_ANLAMLI = {
+    "kalp krizi": "miyokard enfarktüsü",
+    "şeker hastalığı": "diyabet",
+    "yüksek tansiyon": "hipertansiyon",
+    "beyin kanaması": "intrakraniyal kanama",
+    "kemik erimesi": "osteoporoz",
+    "kansızlık": "anemi",
+    "böbrek yetmezliği": "renal yetmezlik",
+}
+
+
+def _sorgu_bicimleri(query: str) -> list:
+    """Sorgu + varsa eş anlamlı biçimi. Makale bunlardan birine uyarsa ilgili sayılır."""
+    q = _fold_tr(query)
+    bicimler = [query]
+    for terim, karsilik in _ES_ANLAMLI.items():
+        if _fold_tr(terim) in q:
+            bicimler.append(q.replace(_fold_tr(terim), karsilik))
+    return bicimler[:2]
+
+
+def _en_iyi_kapsama(bicimler: list, doc: dict) -> float:
+    return max(_coverage(b, doc) for b in bicimler)
+
 # BM25 için sık TR↔EN / kısaltma eşlemeleri (lemma'da kaybolan terimler)
 _BM25_SYNONYMS = {
     "yapay": ["yapay", "artificial"],
@@ -653,19 +678,20 @@ def search_articles(body: SearchRequest, http: Request):
         bm25_pool = max(300, want_k * 10 * pool_boost)
         vec_pool = max(120, want_k * 4 * pool_boost)
         fuse_pool = max(120, want_k * 5 * pool_boost)
-        # BM25: orijinal + (EN filtrede) İngilizce genişletme
-        bm25_queries = [query]
+        bicimler = _sorgu_bicimleri(query)
+        # BM25: orijinal + eş anlamlı + (EN filtrede) İngilizce genişletme
+        bm25_queries = list(bicimler)
         if (body.lang_filter or "").lower() == "en":
             for eq in expanded_queries[1:]:
                 if eq not in bm25_queries:
                     bm25_queries.append(eq)
         all_bm25 = []
-        for bq in bm25_queries[:2]:
+        for bq in bm25_queries[:3]:
             all_bm25.extend(
                 _bm25_search(bq, bm25, articles, top_k=bm25_pool, score_sink=bm25_all_scores)
             )
-        # Vektör: orijinal + en fazla 1 EN varyant
-        for q in expanded_queries[:2]:
+        # Vektör: orijinal + en fazla 1 EN varyant + eş anlamlı
+        for q in expanded_queries[:2] + bicimler[1:]:
             all_vec.extend(_vector_search(q, qdrant_client, model, top_k=vec_pool))
         hybrid_candidates = _rrf(all_bm25, all_vec, k=60)[:fuse_pool]
 
@@ -720,7 +746,8 @@ def search_articles(body: SearchRequest, http: Request):
             vec_extra = _vector_scores_for(query, [str(d["id"]) for d in reranked], model)
     else:
         # Lexical kapı — özel kelime yok
-        lex = [c for c in candidates if _lexical_keep(query, c)]
+        fuzyon = list(candidates)
+        lex = [c for c in candidates if any(_lexical_keep(b, c) for b in bicimler)]
         if lex:
             candidates = lex
         # top_k doldurmak için BM25 kuyruğundan lexical geçen ekle (eleme değil, tamamlama)
@@ -737,24 +764,46 @@ def search_articles(body: SearchRequest, http: Request):
                     continue
                 doc_data = doc.copy()
                 doc_data["rrf_score"] = float(r.get("score") or 0) * 1e-4
-                if _lexical_keep(query, doc_data):
+                if any(_lexical_keep(b, doc_data) for b in bicimler):
                     candidates.append(doc_data)
                     have.add(did)
+        # Uzun sorguda kelime kapısı çok az sonuç bırakabiliyor: en iyi vektör ve
+        # BM25 adaylarıyla tamamla, hangisinin ilgili olduğuna reranker karar versin
+        yedek_ids = set()
+        if len(candidates) < want_k:
+            have = {str(c["id"]) for c in candidates}
+            for kaynak in (vec_best, bm25_best):
+                sirali = sorted(
+                    (c for c in fuzyon if str(c["id"]) in kaynak),
+                    key=lambda c: kaynak[str(c["id"])]["rank"],
+                )
+                for c in sirali[:15]:
+                    if str(c["id"]) not in have:
+                        candidates.append(c)
+                        have.add(str(c["id"]))
+                        yedek_ids.add(str(c["id"]))
         # başlık sinyali: yeterince aday varsa başlık kapsamı ile öne al (eleme değil)
         qn = len(_content_tokens(query))
         if qn >= 2 and len(candidates) >= 6:
-            titled = [c for c in candidates if _coverage(query, {"title": c.get("title", ""), "content": ""}) >= 0.5]
+            titled = [c for c in candidates if _en_iyi_kapsama(bicimler, {"title": c.get("title", ""), "content": ""}) >= 0.5]
             if len(titled) >= 3:
                 candidates = titled + [c for c in candidates if c not in titled]
         candidates.sort(
-            key=lambda d: (_coverage(query, d), float(d.get("rrf_score") or 0)),
+            key=lambda d: (_en_iyi_kapsama(bicimler, d), float(d.get("rrf_score") or 0)),
             reverse=True,
         )
 
         filtered_count = len(candidates)
         want = want_k
         # rerank havuzu: istenen kadar (+yedek); sonuç SAYISINI kesme — sıralama için skorla
-        reranked = _rerank(query, candidates, reranker, top_k=min(len(candidates), max(want, want * 2)))
+        havuz = min(len(candidates), max(want, want * 2, 40 if yedek_ids else 0))
+        en_iyi: dict = {}
+        for b in bicimler:
+            for d in _rerank(b, candidates, reranker, top_k=havuz):
+                onceki = en_iyi.get(str(d["id"]))
+                if onceki is None or d["rerank_score"] > onceki["rerank_score"]:
+                    en_iyi[str(d["id"])] = d
+        reranked = list(en_iyi.values())
         if not reranked and candidates:
             for doc in candidates[:want]:
                 d = doc.copy()
@@ -763,8 +812,8 @@ def search_articles(body: SearchRequest, http: Request):
 
         # Sıralama: rerank × kapsama (eleme YOK — kullanıcı top_k kadar ister)
         for d in reranked:
-            cov = _coverage(query, d)
-            title_cov = _coverage(query, {"title": d.get("title", ""), "content": ""})
+            cov = _en_iyi_kapsama(bicimler, d)
+            title_cov = _en_iyi_kapsama(bicimler, {"title": d.get("title", ""), "content": ""})
             blend = 0.40 * cov + 0.60 * title_cov
             raw = float(d.get("rerank_score") or 0)
             d["_coverage"] = cov
