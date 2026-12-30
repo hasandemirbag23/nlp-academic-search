@@ -1,0 +1,360 @@
+{
+  "ts": "2026-09-23T09:56:50",
+  "indexed_articles": 69896,
+  "top_k": 10,
+  "mean_p_at_k": 0.712,
+  "mean_mrr": 0.885,
+  "elapsed_sec": 24.5,
+  "rows": [
+    {
+      "id": 1,
+      "query": "yapay zekanın din üzerindeki etkisi",
+      "must": [
+        "yapay",
+        "din"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 725,
+      "top1": "Din Eğitiminde Yapay Zekâ Teknolojileri: Fırsatlar ve Etik Tartışmalar"
+    },
+    {
+      "id": 2,
+      "query": "yapay zeka ve hukuk",
+      "must": [
+        "yapay",
+        "hukuk"
+      ],
+      "p_at_k": 1.0,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 10,
+      "elapsed_ms": 1404,
+      "top1": "YAPAY ZEKÂNIN HUKUKİ GELİŞİMİ VE AB YAPAY ZEKÂ YASASI"
+    },
+    {
+      "id": 3,
+      "query": "yapay zeka eğitim",
+      "must": [
+        "yapay",
+        "eğitim"
+      ],
+      "p_at_k": 1.0,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 10,
+      "elapsed_ms": 1215,
+      "top1": "Eğitimde yapay zekâ kullanımı: Etik sorunlar ve çözümler"
+    },
+    {
+      "id": 4,
+      "query": "makine öğrenmesi tıbbi tanı",
+      "must": [
+        "makine",
+        "tanı"
+      ],
+      "p_at_k": 0.2,
+      "mrr": 0.125,
+      "n": 10,
+      "hits": 2,
+      "elapsed_ms": 1149,
+      "top1": "EMPOWERINGSELF-DETECTION: A GRAPHICAL USER INTERFACE POWERED BY MACHINE LEARNING"
+    },
+    {
+      "id": 5,
+      "query": "iklim değişikliği tarım",
+      "must": [
+        "iklim",
+        "tarım"
+      ],
+      "p_at_k": 0.7,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 7,
+      "elapsed_ms": 954,
+      "top1": "İklim Değişikliği Açısından Konya İlinde Organik Ve Geleneksel Tarım Faaliyetler"
+    },
+    {
+      "id": 6,
+      "query": "doğal dil işleme Türkçe",
+      "must": [
+        "dil",
+        "Türkçe"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 1046,
+      "top1": "TarihîTürkçe metinlerin doğal dil işleme yöntemleri ile incelenmesi"
+    },
+    {
+      "id": 7,
+      "query": "siber güvenlik yapay zeka",
+      "must": [
+        "siber",
+        "yapay"
+      ],
+      "p_at_k": 0.6,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 6,
+      "elapsed_ms": 1168,
+      "top1": "Güvenlik Pedagojisini Yeniden Düşünmek: Yapay Zekâ ve Siber Çağında Dayanıklılık"
+    },
+    {
+      "id": 8,
+      "query": "blok zincir kripto para",
+      "must": [
+        "blok",
+        "kripto"
+      ],
+      "p_at_k": 0.4,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 4,
+      "elapsed_ms": 1134,
+      "top1": "Blok Zincir Ağları Üzerinde Yasal Olmayan Para Transferlerinin Graf Teorisi Ve Y"
+    },
+    {
+      "id": 9,
+      "query": "derin öğrenme görüntü işleme",
+      "must": [
+        "derin",
+        "görüntü"
+      ],
+      "p_at_k": 0.7,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 7,
+      "elapsed_ms": 1018,
+      "top1": "Görüntüİşleme Ters Problemlerinde Derin Öğrenme"
+    },
+    {
+      "id": 10,
+      "query": "uzaktan eğitim e-öğrenme",
+      "must": [
+        "uzaktan",
+        "eğitim"
+      ],
+      "p_at_k": 1.0,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 10,
+      "elapsed_ms": 1050,
+      "top1": "OrtaöğretimProje Okulu Öğrencilerinin Acil Uzaktan Eğitim Sürecinde e-Öğrenme Ha"
+    },
+    {
+      "id": 11,
+      "query": "yenilenebilir enerji güneş",
+      "must": [
+        "enerji",
+        "güneş"
+      ],
+      "p_at_k": 1.0,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 10,
+      "elapsed_ms": 908,
+      "top1": "YapaySinir Ağları ile Yenilenebilir Güneş Enerjisi Kaynağının Öngörüsü"
+    },
+    {
+      "id": 12,
+      "query": "deprem erken uyarı",
+      "must": [
+        "deprem",
+        "uyarı"
+      ],
+      "p_at_k": 0.4,
+      "mrr": 1.0,
+      "n": 7,
+      "hits": 4,
+      "elapsed_ms": 730,
+      "top1": "Küresel Ölçekte Deprem Erken Uyarı Sistemleri: Algoritmik Yaklaşımlar ve Ülke Uy"
+    },
+    {
+      "id": 13,
+      "query": "sosyal medya duygu analizi",
+      "must": [
+        "sosyal",
+        "duygu"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 1068,
+      "top1": "Coğrafireferanslı sosyal medya verilerinden doğal dil işleme ve derin öğrenme ku"
+    },
+    {
+      "id": 14,
+      "query": "COVID-19 salgın modelleme",
+      "must": [
+        "covid",
+        "salgın"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 881,
+      "top1": "Covid19 Salgınına Yönelik Zaman Serisi Verileri ile Prophet Model Kullanarak Mak"
+    },
+    {
+      "id": 15,
+      "query": "iş hukukunda yapay zeka",
+      "must": [
+        "iş",
+        "yapay"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 793,
+      "top1": "İŞ İLİŞKİSİNİN KURULMASINDA ROBOT İŞE ALIM ve YAPAY ZEKÂ KULLANIMI"
+    },
+    {
+      "id": 16,
+      "query": "tarımda yapay zeka",
+      "must": [
+        "tarım",
+        "yapay"
+      ],
+      "p_at_k": 0.6,
+      "mrr": 1.0,
+      "n": 8,
+      "hits": 6,
+      "elapsed_ms": 713,
+      "top1": "Nesnelerin İnterneti Yardımıyla Akıllı Tarımda Yapay Zekâ Tabanlı Gübre ve Mahsu"
+    },
+    {
+      "id": 17,
+      "query": "finansal risk yönetimi",
+      "must": [
+        "finans",
+        "risk"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 963,
+      "top1": "İşletmeDeğeri ile Finansal Riskler Arasındaki İlişki: BIST Sürdürülebilirlik End"
+    },
+    {
+      "id": 18,
+      "query": "otonom araç sürücüsüz",
+      "must": [
+        "otonom",
+        "araç"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 795,
+      "top1": "SürücüsüzGeleceğe Doğru: Otonom Araçlara Yönelik Tüketici Tutumları Üzerine Bir "
+    },
+    {
+      "id": 19,
+      "query": "deep learning medical image",
+      "must": [
+        "deep",
+        "medical"
+      ],
+      "p_at_k": 0.4,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 4,
+      "elapsed_ms": 1066,
+      "top1": "Transforming healthcare and education: The impact of deep learning in medical in"
+    },
+    {
+      "id": 20,
+      "query": "natural language processing Turkish",
+      "must": [
+        "language",
+        "turkish"
+      ],
+      "p_at_k": 0.6,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 6,
+      "elapsed_ms": 986,
+      "top1": "Analysisof Turkish Academic Papers in Computer Science Using Natural Language Pr"
+    },
+    {
+      "id": 21,
+      "query": "yapay zeka ve ahlak etiği",
+      "must": [
+        "yapay",
+        "etik"
+      ],
+      "p_at_k": 0.8,
+      "mrr": 0.5,
+      "n": 10,
+      "hits": 8,
+      "elapsed_ms": 841,
+      "top1": "İnsan Hakları Perspektifinden Yapay Zekâ Etiği"
+    },
+    {
+      "id": 22,
+      "query": "öğrenci başarı tahmini makine öğrenmesi",
+      "must": [
+        "öğrenci",
+        "makine"
+      ],
+      "p_at_k": 0.4,
+      "mrr": 0.5,
+      "n": 10,
+      "hits": 4,
+      "elapsed_ms": 1257,
+      "top1": "Fazla örnekleme ve az örnekleme ile makine öğrenmesi kullanarak akademik başarın"
+    },
+    {
+      "id": 23,
+      "query": "çevre kirliliği sürdürülebilirlik",
+      "must": [
+        "çevre",
+        "sürdürülebilir"
+      ],
+      "p_at_k": 0.9,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 9,
+      "elapsed_ms": 1114,
+      "top1": "Tarımve Çevre Kirliliği İlişkisi: Sürdürülebilir Kalkınma Çerçevesinde Uygulamal"
+    },
+    {
+      "id": 24,
+      "query": "öneri sistemleri işbirlikçi filtreleme",
+      "must": [
+        "öneri",
+        "filtreleme"
+      ],
+      "p_at_k": 0.0,
+      "mrr": 0.0,
+      "n": 10,
+      "hits": 0,
+      "elapsed_ms": 624,
+      "top1": "HİBRİTKİTAP ÖNERİ SİSTEMİ"
+    },
+    {
+      "id": 25,
+      "query": "explainable artificial intelligence",
+      "must": [
+        "explainable",
+        "intelligence"
+      ],
+      "p_at_k": 0.8,
+      "mrr": 1.0,
+      "n": 10,
+      "hits": 8,
+      "elapsed_ms": 802,
+      "top1": "Explainable Artificial Intelligence Approach to Heart Attack Risk Prediction"
+    }
+  ]
+}

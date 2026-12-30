@@ -1,0 +1,22 @@
+# Büyük veri: GitHub'a sığmaz, yerelde yedekleniyor
+*.sqlite3*
+yedek_*/
+qdrant_storage/
+snapshots/
+.qdrant-initialized
+bin/
+venv/
+.venv/
+node_modules/
+logs/
+*.log
+*.out
+__pycache__/
+*.bak*
+.env*
+.DS_Store
+.expo/
+.claude/
+dist/
+# Kişisel staj notları
+STAJ_*.txt

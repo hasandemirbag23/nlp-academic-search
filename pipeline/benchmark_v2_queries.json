@@ -1,0 +1,153 @@
+[
+  {
+    "id": 1,
+    "query": "yapay zekanın din üzerindeki etkisi",
+    "must": ["yapay", "din"],
+    "nice": ["zeka", "dinî", "dini", "ilahiyat", "religion"],
+    "note": "dün bozulan örnek"
+  },
+  {
+    "id": 2,
+    "query": "yapay zeka ve hukuk",
+    "must": ["yapay", "hukuk"],
+    "nice": ["zeka", "yargı", "adalet", "legal", "law"]
+  },
+  {
+    "id": 3,
+    "query": "yapay zeka eğitim",
+    "must": ["yapay", "eğitim"],
+    "nice": ["zeka", "öğretim", "öğrenci"]
+  },
+  {
+    "id": 4,
+    "query": "makine öğrenmesi tıbbi tanı",
+    "must": ["makine", "tanı"],
+    "nice": ["öğrenme", "tıbbi", "klinik", "hastalık", "medical"]
+  },
+  {
+    "id": 5,
+    "query": "iklim değişikliği tarım",
+    "must": ["iklim", "tarım"],
+    "nice": ["değişiklik", "çiftçi", "ürün"]
+  },
+  {
+    "id": 6,
+    "query": "doğal dil işleme Türkçe",
+    "must": ["dil", "Türkçe"],
+    "nice": ["doğal", "işleme", "nlp", "metin"]
+  },
+  {
+    "id": 7,
+    "query": "siber güvenlik yapay zeka",
+    "must": ["siber", "yapay"],
+    "nice": ["güvenlik", "saldırı", "zeka"]
+  },
+  {
+    "id": 8,
+    "query": "blok zincir kripto para",
+    "must": ["blok", "kripto"],
+    "nice": ["zincir", "blockchain", "bitcoin"]
+  },
+  {
+    "id": 9,
+    "query": "derin öğrenme görüntü işleme",
+    "must": ["derin", "görüntü"],
+    "nice": ["öğrenme", "cnn", "nesne"]
+  },
+  {
+    "id": 10,
+    "query": "uzaktan eğitim e-öğrenme",
+    "must": ["uzaktan", "eğitim"],
+    "nice": ["öğrenme", "çevrimiçi", "dijital"]
+  },
+  {
+    "id": 11,
+    "query": "yenilenebilir enerji güneş",
+    "must": ["enerji", "güneş"],
+    "nice": ["yenilenebilir", "fotovoltaik", "panel"]
+  },
+  {
+    "id": 12,
+    "query": "deprem erken uyarı",
+    "must": ["deprem", "uyarı"],
+    "nice": ["erken", "sismik", "tahmin"]
+  },
+  {
+    "id": 13,
+    "query": "sosyal medya duygu analizi",
+    "must": ["sosyal", "duygu"],
+    "nice": ["medya", "analiz", "sentiment", "twitter"]
+  },
+  {
+    "id": 14,
+    "query": "COVID-19 salgın modelleme",
+    "must": ["covid", "salgın"],
+    "nice": ["pandemi", "model", "enfeksiyon"]
+  },
+  {
+    "id": 15,
+    "query": "iş hukukunda yapay zeka",
+    "must": ["iş", "yapay"],
+    "nice": ["hukuk", "işveren", "çalışan", "zeka"]
+  },
+  {
+    "id": 16,
+    "query": "tarımda yapay zeka",
+    "must": ["tarım", "yapay"],
+    "nice": ["zeka", "bitki", "verim"]
+  },
+  {
+    "id": 17,
+    "query": "finansal risk yönetimi",
+    "must": ["finans", "risk"],
+    "nice": ["yönetim", "portföy", "piyasa"]
+  },
+  {
+    "id": 18,
+    "query": "otonom araç sürücüsüz",
+    "must": ["otonom", "araç"],
+    "nice": ["sürücü", "trafik", "lidar"]
+  },
+  {
+    "id": 19,
+    "query": "deep learning medical image",
+    "must": ["deep", "medical"],
+    "nice": ["learning", "image", "diagnosis"]
+  },
+  {
+    "id": 20,
+    "query": "natural language processing Turkish",
+    "must": ["language", "turkish"],
+    "nice": ["natural", "processing", "nlp", "text"]
+  },
+  {
+    "id": 21,
+    "query": "yapay zeka ve ahlak etiği",
+    "must": ["yapay", "etik"],
+    "nice": ["ahlak", "zeka", "ethics"]
+  },
+  {
+    "id": 22,
+    "query": "öğrenci başarı tahmini makine öğrenmesi",
+    "must": ["öğrenci", "makine"],
+    "nice": ["başarı", "tahmin", "öğrenme"]
+  },
+  {
+    "id": 23,
+    "query": "çevre kirliliği sürdürülebilirlik",
+    "must": ["çevre", "sürdürülebilir"],
+    "nice": ["kirlilik", "atık", "emisyon"]
+  },
+  {
+    "id": 24,
+    "query": "öneri sistemleri işbirlikçi filtreleme",
+    "must": ["öneri", "filtreleme"],
+    "nice": ["sistem", "işbirlikçi", "tavsiye"]
+  },
+  {
+    "id": 25,
+    "query": "explainable artificial intelligence",
+    "must": ["explainable", "intelligence"],
+    "nice": ["xai", "interpretability", "artificial"]
+  }
+]

@@ -1,0 +1,17 @@
+stanza==1.10.1
+pandas
+numpy
+ftfy
+langdetect
+gensim
+sentence-transformers
+scikit-learn
+nltk
+rank-bm25
+qdrant-client
+fastapi
+uvicorn[standard]
+streamlit==1.45.1
+starlette==0.45.3
+deep-translator
+pydantic

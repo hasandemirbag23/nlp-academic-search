@@ -1,0 +1,8 @@
+log_level: INFO
+storage:
+  storage_path: /Users/hasan/Library/Application Support/nlp_academic_search/qdrant_storage
+service:
+  host: 127.0.0.1
+  http_port: 6333
+  grpc_port: 6334
+  enable_cors: true
