@@ -158,9 +158,53 @@ _ES_ANLAMLI = {
 }
 
 
-def _sorgu_bicimleri(query: str) -> list:
+# İngilizce filtresinde kullanılan terimler: önce kalıplar, sonra kelime kökleri
+_TR_EN_KALIP = {
+    "kalp krizi": "myocardial infarction", "yapay zeka": "artificial intelligence",
+    "makine öğrenmesi": "machine learning", "derin öğrenme": "deep learning",
+    "sosyal medya": "social media", "iklim değişikliği": "climate change",
+    "uzaktan eğitim": "distance education", "yenilenebilir enerji": "renewable energy",
+    "siber güvenlik": "cyber security", "ruh sağlığı": "mental health",
+    "doğal dil işleme": "natural language processing", "görüntü işleme": "image processing",
+}
+_TR_EN_KOK = {
+    "bağımlılı": "addiction", "ergen": "adolescents", "çocuk": "children", "öğrenci": "students",
+    "öğretmen": "teachers", "eğitim": "education", "sağlık": "health", "sağlığ": "health",
+    "hasta": "patients", "diyabet": "diabetes", "beslenme": "nutrition", "kanser": "cancer",
+    "obezite": "obesity", "hemşire": "nurses", "depresyon": "depression", "kaygı": "anxiety",
+    "deprem": "earthquake", "güçlendir": "seismic retrofitting", "bina": "buildings", "betonarme": "reinforced concrete",
+    "tarım": "agriculture", "kuraklı": "drought", "çevre": "environment", "enerji": "energy",
+    "ekonomi": "economy", "turizm": "tourism", "hukuk": "law", "tarih": "history",
+    "osmanlı": "ottoman", "vakıf": "waqf", "vakf": "waqf", "göç": "migration", "kadın": "women",
+}
+
+
+def _ingilizce_bicim(query: str) -> str | None:
+    """Türkçe sorgunun İngilizce karşılığı; kelimelerin yarısından azı biliniyorsa None."""
+    q, parcalar = _fold_tr(query), []
+    bilinen = 0
+    for tr, en in _TR_EN_KALIP.items():
+        if tr in q:
+            q = q.replace(tr, " ")
+            parcalar.append(en)
+            bilinen += len(tr.split())
+    kalan = [t for t in q.split() if len(t) > 2 and t not in _QUERY_STOP]
+    bilinmeyen = 0
+    for t in kalan:
+        en = next((e for k, e in _TR_EN_KOK.items() if t.startswith(k)), None)
+        if en:
+            parcalar.append(en)
+            bilinen += 1
+        else:
+            bilinmeyen += 1
+    return " ".join(parcalar) if parcalar and bilinen >= bilinmeyen else None
+
+
+def _sorgu_bicimleri(query: str, dil: str | None = None) -> list:
     """Sorgu + varsa eş anlamlı biçimi. Makale bunlardan birine uyarsa ilgili sayılır."""
     q = _fold_tr(query)
+    if dil == "en" and (en := _ingilizce_bicim(query)):
+        return [query, en]
     bicimler = [query]
     for terim, karsilik in _ES_ANLAMLI.items():
         if _fold_tr(terim) in q:
@@ -417,17 +461,18 @@ def _bm25_search(query_str: str, bm25, articles, top_k=50, score_sink: dict = No
             for r, i in enumerate(top_idx)]
 
 
-def _vector_search(query_str: str, qdrant_client, model, top_k=50):
+def _vector_search(query_str: str, qdrant_client, model, top_k=50, lang=None):
     """Normalize embedding + HTTP search — indeks ile aynı uzay, Metal/query_points sorununu atlar."""
     import json
     import urllib.request
 
     q_vec = model.encode(query_str, normalize_embeddings=True).tolist()
-    body = json.dumps({
-        "vector": q_vec,
-        "limit": top_k,
-        "with_payload": True,
-    }).encode()
+    istek = {"vector": q_vec, "limit": top_k, "with_payload": True}
+    if lang:
+        # Dil sonradan değil aramanın içinde süzülür; Türkçe sorgu İngilizce makaleyi anlamdan bulur
+        istek["filter"] = {"must": [{"key": "detected_lang", "match": {"value": lang}}]}
+        istek["params"] = {"exact": True}
+    body = json.dumps(istek).encode()
     host = os.environ.get("QDRANT_HOST", "127.0.0.1")
     port = int(os.environ.get("QDRANT_PORT", "6333"))
     req = urllib.request.Request(
@@ -640,12 +685,13 @@ def search_articles(body: SearchRequest, http: Request):
     want_k = max(1, min(int(body.top_k or 30), 50))
     # Dil filtresi varken havuzu büyüt — TR ağırlıklı korpusta EN yeterince gelsin
     pool_boost = 4 if body.lang_filter else 1
+    dil = (body.lang_filter or "").strip().lower() or None
     if body.search_type == "semantic":
         all_bm25 = []
         all_vec = []
         for q in expanded_queries[:2]:
             all_vec.extend(
-                _vector_search(q, qdrant_client, model, top_k=max(100, want_k * 4 * pool_boost))
+                _vector_search(q, qdrant_client, model, top_k=max(100, want_k * 4 * pool_boost), lang=dil)
             )
         hybrid_candidates = [(r["id"], 1.0 / r["rank"]) for r in all_vec][: max(120, want_k * 5 * pool_boost)]
 
@@ -678,7 +724,7 @@ def search_articles(body: SearchRequest, http: Request):
         bm25_pool = max(300, want_k * 10 * pool_boost)
         vec_pool = max(120, want_k * 4 * pool_boost)
         fuse_pool = max(120, want_k * 5 * pool_boost)
-        bicimler = _sorgu_bicimleri(query)
+        bicimler = _sorgu_bicimleri(query, dil)
         # BM25: orijinal + eş anlamlı + (EN filtrede) İngilizce genişletme
         bm25_queries = list(bicimler)
         if (body.lang_filter or "").lower() == "en":
@@ -692,7 +738,7 @@ def search_articles(body: SearchRequest, http: Request):
             )
         # Vektör: orijinal + en fazla 1 EN varyant + eş anlamlı
         for q in expanded_queries[:2] + bicimler[1:]:
-            all_vec.extend(_vector_search(q, qdrant_client, model, top_k=vec_pool))
+            all_vec.extend(_vector_search(q, qdrant_client, model, top_k=vec_pool, lang=dil))
         hybrid_candidates = _rrf(all_bm25, all_vec, k=60)[:fuse_pool]
 
     # Her doküman için en iyi BM25 / vektör skoru ve sırası (UI'da skor kırılımı)
@@ -815,11 +861,21 @@ def search_articles(body: SearchRequest, http: Request):
             cov = _en_iyi_kapsama(bicimler, d)
             title_cov = _en_iyi_kapsama(bicimler, {"title": d.get("title", ""), "content": ""})
             blend = 0.40 * cov + 0.60 * title_cov
+            if dil and str(d["id"]) in yedek_ids:
+                # Başka dildeki makalede sorgunun kelimeleri geçmez; bu yüzden cezalandırma
+                blend = max(blend, 0.5)
             raw = float(d.get("rerank_score") or 0)
             d["_coverage"] = cov
             d["_title_cov"] = title_cov
             d["rerank_score"] = round(raw * (0.20 + 0.80 * blend), 4)
         reranked.sort(key=lambda x: (x["rerank_score"], x.get("_coverage", 0)), reverse=True)
+        if dil and yedek_ids and len(bicimler) == 1:
+            # Reranker farklı dildeki çiftleri ayırt edemiyor (hepsine yakın puan);
+            # kelimeyle eşleşmeyenler anlam benzerliğine göre sıralanır
+            eslesen = [d for d in reranked if str(d["id"]) not in yedek_ids]
+            yedek = [d for d in reranked if str(d["id"]) in yedek_ids]
+            yedek.sort(key=lambda d: vec_best.get(str(d["id"]), {}).get("score", 0.0), reverse=True)
+            reranked = eslesen + yedek
         reranked = reranked[:want]
 
     pdf_base = _public_base(http)
