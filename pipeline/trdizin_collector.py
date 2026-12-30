@@ -326,8 +326,13 @@ def _join_names(items: Any, keys: tuple[str, ...]) -> str:
 
 def parse_publication(yayin_id: str, source: dict) -> Optional[dict]:
     """API _source → DB satırı. Eksik alanlar boş kalır; uydurma yok."""
-    title = (source.get("orderTitle") or "").strip()
     abstracts = source.get("abstracts") or []
+    # orderTitle sıralama alanıdır ve ilk boşluğu içermez; gerçek başlık abstracts içindedir
+    basliklar = sorted(
+        (a for a in abstracts if isinstance(a, dict) and a.get("title")),
+        key=lambda a: a.get("language") != "TUR",
+    )
+    title = str(basliklar[0]["title"] if basliklar else source.get("orderTitle") or "").strip()
     ozet = ""
     if isinstance(abstracts, list):
         for abs_item in abstracts:
