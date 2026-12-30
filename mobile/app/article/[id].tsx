@@ -179,7 +179,7 @@ export default function ArticleScreen() {
                 <Metric
                   title="RRF füzyon skoru"
                   value={Number(scores.item.rrf_score).toFixed(5)}
-                  note="Vektör ağırlığı 0.70 · BM25 ağırlığı 0.30 · k = 60"
+                  note="Vektör ağırlığı 0.40 · BM25 ağırlığı 0.60 · k = 60"
                 />
               </>
             ) : (
